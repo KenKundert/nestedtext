@@ -273,6 +273,26 @@ def test_load_duplicates():
         assert e.value.get_message() == 'duplicate key: key.', content
         assert e.value.source == 'nantucket', content
 
+# test_load_ignored_duplicates {{{2
+@parametrize('on_dup', ['ignore', lambda key, state: None])
+@parametrize(
+    'given, expected', [
+        ('a: 1\na: 2\na: 3\nb: 4', dict(a='1', b='4')),
+        ('{a: 1, a: 2, a: 3, b: 4}', dict(a='1', b='4')),
+        ('a: 1\na:\nb: 4', dict(a='1', b='4')),
+        ('a: 1\na:\n  > 2\n  > 3\nb: 4', dict(a='1', b='4')),
+        ('a: 1\na:\n  - 2\n  - 3\nb: 4', dict(a='1', b='4')),
+        (': a\n  > 1\n: a\n  > 2\nb: 4', dict(a='1', b='4')),
+        ('a:\n  c: 1\na:\n  c: 2\n  d: 3\nb: 4', dict(a=dict(c='1'), b='4')),
+    ]
+)
+def test_load_ignored_duplicates(given, expected, on_dup):
+    keymap = {}
+    assert nt.loads(given, on_dup=on_dup, keymap=keymap) == expected
+    assert ('a', 'd') not in keymap
+    if ('a', 'c') in keymap:
+        assert keymap[('a', 'c')].as_tuple() == (1, 5)
+
 # test_load_inline {{{2
 @parametrize(
     'given, expected, kwargs', [
