@@ -359,9 +359,9 @@ code more robust with little to no increase in complexity:
 
     Native data types are distinguished from each other by using conventions 
     that are second nature to programmers.  Conventions such as "you must quote 
-    strings", "quote characters in strings must be escaped", "you escape an 
-    escape character by doubling it up", "real numbers must contain a decimal 
-    point" and "real numbers may not contain units".
+    strings", "quote characters in strings must be escaped", "you escape 
+    a character by doubling it up", "real numbers must contain a decimal point" 
+    and "real numbers may not include units".
 
     Casual users are unlikely to know these conventions, which causes 
     frustration and errors.  Forcing them to know and use these conventions 
@@ -406,7 +406,7 @@ code more robust with little to no increase in complexity:
     a string can consist of any sequence of characters, it can include the quote 
     characters.  Now the quote characters within the string must be 
     distinguished from the quote characters that delimit the string; a process 
-    referred to as escaping the character.  This is often done with an special 
+    referred to as escaping the character.  This is often done with a special 
     escape character, generally the backslash, but may be done by duplicating 
     the character to be escaped.  The string may naturally contain escape 
     characters and they would need escaping as well.  This represents a deep 

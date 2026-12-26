@@ -875,6 +875,26 @@ def test_key_utilities():
             nt.get_keys(unknown_norm, keymap, strict="error")
         assert exception.value.args[0] == unknown_norm
 
+    # test zero_based_indices
+    keys0 = ("scores", "day_one_25_jan_2022", 0, 'sabercats')
+    orig_keys0 = ("Scores :", "Day One:\n  25 Jan 2022", 0, 'Sabercats')
+    keys1 = ("scores", "day_one_25_jan_2022", 1, 'sabercats')
+    orig_keys1 = ("Scores :", "Day One:\n  25 Jan 2022", 1, 'Sabercats')
+    assert keys0 == nt.get_keys(keys0, keymap, original=False, zero_based_indices=True)
+    assert orig_keys0 == nt.get_keys(keys0, keymap, original=True, zero_based_indices=True)
+    assert keys1 == nt.get_keys(keys0, keymap, original=False, zero_based_indices=False)
+    assert orig_keys1 == nt.get_keys(keys0, keymap, original=True, zero_based_indices=False)
+
+    # test zero_based_indices 
+    keys0 = ("scores", "nutz", 0, 'sabercats')
+    missing0 = ("nutz", 0, 'sabercats')
+    missing1 = ("nutz", 1, 'sabercats')
+    assert missing0 == nt.get_keys(keys0, keymap, original=False, zero_based_indices=True, strict='missing')
+    assert missing0 == nt.get_keys(keys0, keymap, original=True, zero_based_indices=True, strict='missing')
+    assert missing1 == nt.get_keys(keys0, keymap, original=False, zero_based_indices=False, strict='missing')
+    assert missing1 == nt.get_keys(keys0, keymap, original=True, zero_based_indices=False, strict='missing')
+
+
 # test_load_dialect {{{2
 def test_load_dialect():
     document = dedent("""
