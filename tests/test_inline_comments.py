@@ -190,6 +190,19 @@ def test_static_comment_suppresses_inline(path, slot, expected):
     assert once == twice
 
 
+@pytest.mark.parametrize("width", [0, 90])
+@pytest.mark.parametrize("source", [
+    "plugins:\n    # none enabled\n    []",
+    "-\n    {}\n        # defaults",
+])
+def test_commented_empty_collection_roundtrip(source, width):
+    keymap = {}
+    data = nt.loads(source, top=any, keymap=keymap)
+    out = nt.dumps(data, keymap=keymap, width=width)
+    assert out == source
+    assert nt.loads(out, top=any) == data
+
+
 # ---------------------------------------------------------------------------
 # Provider (callable) comments at every slot
 # ---------------------------------------------------------------------------

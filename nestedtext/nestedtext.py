@@ -2446,7 +2446,7 @@ class NestedTextDumper:
         return self.spacing.get(depth, 0) if self.spacing else 0
 
     # _join_items {{{3
-    def _join_items(self, items, keys):
+    def _join_items(self, items, keys, empty):
         """Join rendered sibling items with the configured *spacing*.
 
         ``keys`` is the path of the parent whose children are being joined;
@@ -2454,6 +2454,10 @@ class NestedTextDumper:
         takes precedence over the global ``self.spacing`` (the dumps()
         *spacing* argument).
         """
+        # Comments can force a block, but an empty collection has no block
+        # items. Keep its literal so it does not reload as an empty string.
+        if not items and self.support_inlines:
+            return empty
         n = self._resolve_spacing(keys)
         return ("\n" + "\n" * n).join(items)
 
@@ -2608,7 +2612,7 @@ class NestedTextDumper:
                     rendered_value = self._wrap_with_comments(rendered_value, new_keys)
                     rendered.append((mapped_key, key, rendered_value))
                 content = self._join_items(
-                    [v for mk, k, v in self.sort(rendered, keys)], keys
+                    [v for mk, k, v in self.sort(rendered, keys)], keys, "{}"
                 )
         elif self.is_a_list(obj):
             self.check_for_cyclic_reference(obj, keys, values)
@@ -2635,7 +2639,7 @@ class NestedTextDumper:
                     item = add_prefix("-", rendered_v)
                     item = self._wrap_with_comments(item, new_keys)
                     content.append(item)
-                content = self._join_items(content, keys)
+                content = self._join_items(content, keys, "[]")
 
         elif self.is_a_str(obj):
             text = convert_line_terminators(obj)
