@@ -723,7 +723,8 @@ class KeyPolicy:
                     return None
             except KeyError:
                 report("duplicate key: {}.", line, key, colno=colno)
-            cls.on_dup[_OnDupCallback] = dup_handler  # restore dup_handler
+            finally:
+                cls.on_dup[_OnDupCallback] = dup_handler  # restore dup_handler
         elif cls.on_dup != "replace":  # pragma: no cover
             raise AssertionError(
                 f"{cls.on_dup}: unexpected value for on_dup."
@@ -1717,6 +1718,9 @@ class NestedTextLoader:
                 # found duplicate key
                 key = KeyPolicy.process_duplicate(values, key, keys, line, depth)
                 if key is None:
+                    # ignore this item
+                    if not value:
+                        self._skip_value(depth, keys)
                     continue
             new_keys = keys + (key,)
 
@@ -1742,6 +1746,16 @@ class NestedTextLoader:
             loc.key_col = key_col
             self._add_keymap(new_keys, loc)
         return values, Location(line=first_line, col=first_line.depth)
+
+    # _skip_value() {{{3
+    def _skip_value(self, depth, keys):
+        # read and discard the value of an ignored item if it is on subsequent
+        # lines, without adding it to the keymap
+        depth_of_next = self.lines.depth_of_next()
+        if depth_of_next > depth:
+            keymap, self.keymap = self.keymap, None
+            self._read_value(depth_of_next, keys)
+            self.keymap = keymap
 
     # _read_key() {{{3
     def _read_key(self, line, depth):

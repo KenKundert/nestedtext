@@ -46,6 +46,8 @@ v3.9 (2026-??-??)
 - Removed *get_value_from_keys()*, *get_lines_from_keys()*,
   *get_original_keys()*, and *join_keys()*.
 - Adds *inline_count* argument to :func:`dump` and :func:`dumps`.
+- Fixed ignoring duplicate keys with the *on_dup* argument when the duplicate has
+  a multiline value, or when an *on_dup* function ignores more than one key.
 
 .. warning::
 
