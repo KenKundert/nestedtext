@@ -1498,6 +1498,39 @@ def test_dump_converters_err(data, culprit, kind, kwargs):
 def test_dump_width(given, expected, kwargs):
     assert nt.dumps(given, **kwargs) == expected
 
+# test_dump_iterators {{{2
+@parametrize('items, width', [
+    (['alpha', 'beta'], 9),
+    (['alpha', 'beta\ngamma', 'omega'], 80),
+    (['a', 'b'], 80),
+    ([], 80),
+])
+def test_dump_iterator(items, width):
+    text = nt.dumps(iter(items), width=width)
+    assert nt.loads(text, top=list) == items
+
+@parametrize('items, width', [
+    (['alpha', 'beta'], 17),  # only the enclosing dict is too wide
+    (['alpha', 'beta,gamma', 'omega'], 80),
+])
+def test_dump_nested_iterator(items, width):
+    text = nt.dumps({'items': iter(items)}, width=width)
+    assert nt.loads(text) == {'items': items}
+
+def test_dump_iterator_before_block_sibling():
+    items = ['alpha', 'beta']
+    text = nt.dumps([(s for s in items), 'later,comma'], width=80)
+    assert nt.loads(text, top=list) == [items, 'later,comma']
+
+def test_dump_iterator_with_comment():
+    keymap = {}
+    nt.annotate((1,), keymap, key_leading=[nt.Comment('second')])
+    text = nt.dumps(iter(['alpha', 'beta']), width=80, keymap=keymap)
+    assert text == '- alpha\n# second\n- beta'
+
+def test_dump_reusable_sequences_inline():
+    assert nt.dumps([['a', 'b'], ('c', 'd')], width=80) == '[[a, b], [c, d]]'
+
 # test_dump_inline_count {{{2
 @parametrize(
     'given, expected, kwargs', [
