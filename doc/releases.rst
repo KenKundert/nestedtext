@@ -48,6 +48,8 @@ v3.9 (2026-??-??)
 - Adds *inline_count* argument to :func:`dump` and :func:`dumps`.
 - Fixed ignoring duplicate keys with the *on_dup* argument when the duplicate has
   a multiline value, or when an *on_dup* function ignores more than one key.
+- Fixed dumping values that are converted to a dictionary or list when their key
+  must be given in multiline form.  They were output as a string.
 
 .. warning::
 
