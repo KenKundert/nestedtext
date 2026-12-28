@@ -2316,8 +2316,10 @@ class NestedTextDumper:
     def render_inline_value(self, obj, exclude, keys, values):
         obj = self.convert(obj, keys)
         if self.is_a_dict(obj):
+            self.check_for_cyclic_reference(obj, keys, values)
             return self.render_inline_dict(obj, keys, values)
         if self.is_a_list(obj):
+            self.check_for_cyclic_reference(obj, keys, values)
             return self.render_inline_list(obj, keys, values)
         return self.render_inline_scalar(obj, exclude, keys, values)
 
