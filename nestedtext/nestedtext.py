@@ -2345,9 +2345,8 @@ class NestedTextDumper:
 
     # render_inline_list {{{3
     def render_inline_list(self, obj, keys, values):
-        # This list or an enclosing collection may still fall back to block
-        # form.  Leave one-shot iterators untouched until then.
         if isinstance(obj, collections.abc.Iterator):
+            # cannot restart an iterator if interrupted part way through
             raise NotSuitableForInline from None
         if self._inline_would_drop_comments(keys):
             raise NotSuitableForInline from None
