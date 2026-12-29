@@ -17,25 +17,6 @@ people to enter, edit, or view the data directly.  It organizes the data into
 a nested collection of name-value pairs, lists, and strings.  The syntax is 
 intended to be very simple and intuitive for most people.
 
-A unique feature of this file format is that it only supports one scalar type: 
-strings.  As such, quoting strings is unnecessary, and without quoting there is 
-no need for escaping.  While the decision to forego other types (integers, 
-reals, Booleans, etc.) may seem counter productive, it leads to simpler data 
-files and applications that are more robust.  And there is no need for quoting 
-or escaping.  For example, here is a *NestedText* document containing regular 
-expressions:
-
-.. code-block:: nestedtext
-
-    path: C:\Users\Alice\Documents
-    numbers: ^\d+\.\d+$
-    strings: (["'])(?:\\.|(?!\1).)*\1
-        # matches either single- or double-quoted strings with escaping
-
-If other types are needed, the reader can convert values on a per-field basis.  
-By having *NestedText* support only a single data type, it naturally 
-accommodates any data type through reader-defined conversions.
-
 *NestedText* is convenient for configuration files, data journals, address 
 books, account information, and the like.  Here is an example of a file that 
 contains a few addresses:
@@ -67,6 +48,26 @@ contains a few addresses:
         additional roles:
             - new membership task force
             - accounting task force
+
+A unique feature of this file format is that it only supports one scalar type: 
+strings.  As such, quoting strings is unnecessary, and without quoting there is 
+no need for escaping.  While the decision to forego other types (integers, 
+reals, Booleans, etc.) may seem counter productive, it leads to simpler data 
+files and applications that are more robust.  And there is no need for quoting 
+or escaping.  For example, here is a *NestedText* document containing values 
+that contain characters that would require escaping if held in other formats:
+
+.. code-block:: nestedtext
+
+    path: C:\Users\Alice\Documents
+    notifier: notify-send -u critical {prog_name} "{msg}"
+    numbers: ^\d+\.\d+$
+    strings: (["'])(?:\\.|(?!\1).)*\1
+        # matches either single- or double-quoted strings with escaping
+
+If other types are needed, the reader can convert values on a per-field basis.  
+By having *NestedText* support only a single data type, it naturally 
+accommodates any data type through reader-defined conversions.
 
 
 Typical Applications
