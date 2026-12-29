@@ -1616,22 +1616,32 @@ def test_dump_nones(given, expected, kwargs):
     assert nt.dumps(given, **kwargs) == expected
 
 # test_dump_cycle_detection {{{2
-def test_dump_cycle_detection():
+@parametrize('width', [0, 80])
+def test_dump_cycle_detection(width):
     a = [0, 1, 2]
     b = [a]
     a.append(b)
 
     with pytest.raises(nt.NestedTextError) as exception:
-        nt.dumps(a)
+        nt.dumps(a, width=width)
     assert exception.value.culprit == (3, 0, 3)
     assert 'circular reference' in str(exception.value)
 
     A = dict(a=a, b=b)
 
     with pytest.raises(nt.NestedTextError) as exception:
-        nt.dumps(A)
+        nt.dumps(A, width=width)
     assert exception.value.culprit == ('a', 3, 0)
     assert 'circular reference' in str(exception.value)
+
+    mapping = {}
+    mapping['self'] = mapping
+    with pytest.raises(nt.NestedTextError) as exception:
+        nt.dumps(mapping, width=width)
+    assert exception.value.culprit == ('self', 'self')
+
+    shared = {'key': 'value'}
+    assert nt.loads(nt.dumps([shared, shared], width=width), top=list) == [shared, shared]
 
 # test_dump_keymap {{{2
 def test_dump_keymap():
