@@ -2366,7 +2366,7 @@ class NestedTextDumper:
     def render_inline_scalar(self, obj, exclude, keys, values):
         if self._inline_would_drop_comments(keys):
             raise NotSuitableForInline from None
-        obj = self.convert(obj, keys)
+        # the converters have already been applied by the caller
         if self.is_a_str(obj):
             value = obj
         elif self.is_a_scalar(obj):
