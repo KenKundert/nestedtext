@@ -1283,6 +1283,21 @@ def test_dump_converters():
     assert result == expected
 
 
+# test_dump_converters_once {{{2
+@parametrize('width', [0, 80])
+def test_dump_converters_once(width):
+    # converters must be applied only once, with and without inlines
+    def round_trip(value, converters):
+        return nt.loads(nt.dumps(value, width=width, converters=converters), top='any')
+
+    increment = {int: lambda v: v + 1}
+    assert round_trip([1, 2], increment) == ['2', '3']
+    assert round_trip({'a': {1: 2}}, increment) == {'a': {'2': '3'}}
+
+    quote = {str: lambda v: f'<{v}>'}
+    assert round_trip({'a': ['b']}, quote) == {'<a>': ['<b>']}
+
+
 # test_dump_converters_multiline_key {{{2
 @parametrize("key", ["key", "a\nb", "- a"])
 def test_dump_converters_multiline_key(key):
