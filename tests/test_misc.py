@@ -1099,6 +1099,16 @@ def test_dump_indent():
     assert nt.dumps(x, indent=3) == "A:\n   - B"
     assert nt.dumps(x, indent=4) == "A:\n    - B"
 
+# test_load_inline_missing_comma {{{2
+@parametrize('given', ['[[] a]', '[{} a]', '[[][]]', '[{}{}]', '[a, [] b]', '[[[]a]]'])
+def test_load_inline_missing_comma(given):
+    # empty lists and dictionaries must not be silently dropped
+    with pytest.raises(nt.NestedTextError) as exception:
+        nt.loads(given, top='any')
+    assert 'expected ‘,’ or ‘]’' in str(exception.value)
+
+    assert nt.loads('[ [] , {} ]', top='any') == [[], {}]
+
 # test_dump_converters {{{2
 def test_dump_converters():
     x = {'int': 1, 'float': 1.0, 'str': 'A'}
