@@ -2270,25 +2270,23 @@ class NestedTextDumper:
         )
         if multiline_key_required:
             key = "\n".join(": "+l if l else ":" for l in key.split("\n"))
-            if self.is_a_dict(value) or self.is_a_list(value):
-                return key + self.render_value(value, keys, values)
-            if is_str(value):
-                # force use of multiline value with multiline keys
-                value = convert_line_terminators(value)
-            else:
-                value = self.render_value(value, keys, values)
-            return key + "\n" + add_leader(value, self.indent*" " + "> ")
+            # force use of multiline value with multiline keys
+            return key + self.render_block_value(value, keys, values)
         if force_multiline_value:
             # Plain "key:" syntax, but force the value onto its own line
             # so key_trailing / value_leading have a place to render.
-            if self.is_a_dict(value) or self.is_a_list(value):
-                return key + ":" + self.render_value(value, keys, values)
-            if is_str(value):
-                value_text = convert_line_terminators(value)
-            else:
-                value_text = self.render_value(value, keys, values)
-            return key + ":\n" + add_leader(value_text, self.indent*" " + "> ")
+            return key + ":" + self.render_block_value(value, keys, values)
         return add_prefix(key + ":", self.render_value(value, keys, values))
+
+    # render_block_value {{{3
+    def render_block_value(self, value, keys, values):
+        # Render a value that must start on the line after its key.
+        # Only the rendered value shows whether it is a collection, because the
+        # value may be converted when it is rendered.
+        content = self.render_value(value, keys, values)
+        if content[:1] == "\n":
+            return content  # collection or multiline string, already a block
+        return "\n" + add_leader(content, self.indent*" " + "> ")
 
     # _comments_force_multiline {{{3
     def _comments_force_multiline(self, keys):

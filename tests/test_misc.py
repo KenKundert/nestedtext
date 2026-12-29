@@ -1273,6 +1273,44 @@ def test_dump_converters():
     assert result == expected
 
 
+# test_dump_converters_multiline_key {{{2
+@parametrize("key", ["key", "a\nb", "- a"])
+def test_dump_converters_multiline_key(key):
+    # converted values must be rendered the same way for all types of keys
+    class Info:
+        def __init__(self, val):
+            self.val = val
+
+    def round_trip(value, **kwargs):
+        return nt.loads(nt.dumps({key: value}, **kwargs))[key]
+
+    to_dict = lambda v: {"val": v.val}
+    to_list = lambda v: [v.val]
+    assert round_trip(Info("1"), converters={Info: to_dict}) == {"val": "1"}
+    assert round_trip(Info("1"), converters={Info: to_list}) == ["1"]
+    assert round_trip(Info("1"), default=to_dict) == {"val": "1"}
+    assert round_trip(Info({}), converters={Info: to_dict}) == {"val": {}}
+    assert round_trip(["x"], converters={list: lambda v: "y\nz"}) == "y\nz"
+    assert round_trip(3, converters={int: lambda v: f"<{v}>"}) == "<3>"
+    assert round_trip(None) == ""
+
+    # with comments between key and value
+    keymap = {}
+    nt.annotate((key,), keymap, value_leading=[nt.Comment("comment")])
+    content = nt.dumps({key: Info("1")}, converters={Info: to_dict}, keymap=keymap)
+    assert "# comment" in content
+    assert nt.loads(content) == {key: {"val": "1"}}
+
+
+# test_dump_empty_collection_multiline_key {{{2
+@parametrize("empty", [{}, []])
+def test_dump_empty_collection_multiline_key(empty):
+    # without inlines an empty collection is output as an empty value
+    content = nt.dumps({"a\nb": empty}, dialect="i")
+    assert content == ": a\n: b\n    >"
+    assert nt.loads(content, dialect="i") == {"a\nb": ""}
+
+
 # test_dump_converters_err {{{2
 z = complex(0, 0)
 def defaulter(arg):
