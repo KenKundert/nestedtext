@@ -1384,7 +1384,8 @@ class Inline:
                 loc = self.location(index)
                 index = self.adjust_index(index)
                 value = ""
-            elif value:
+            elif value != "":
+                # an empty list or dictionary is also a value
                 self.inline_error(
                     "expected ‘,’ or ‘]’, found ‘{}’", index, self.text[index]
                 )
