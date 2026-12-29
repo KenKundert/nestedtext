@@ -1519,10 +1519,21 @@ class NestedTextLoader:
             # depth-based iteration (``len(keys)``) safe.
             if keymap is not None and () in keymap:
                 root = keymap[()]
-                if lines.header_comments:
-                    root.header_comments = list(lines.header_comments)
-                if lines.eof_comments:
-                    root.footer_comments = list(lines.eof_comments)
+                header = list(lines.header_comments)
+                footer = list(lines.eof_comments)
+                # If the document is a single string or inline collection there
+                # is no data item to claim the comments next to it.
+                first, last = lines.first_value_line, lines.prev_data_line
+                if first and first.leading_comments:
+                    header = header + first.leading_comments
+                    first.leading_comments = []
+                if last and last.trailing_comments:
+                    footer = last.trailing_comments + footer
+                    last.trailing_comments = []
+                if header:
+                    root.header_comments = header
+                if footer:
+                    root.footer_comments = footer
 
     # get_decoded() {{{3
     def get_decoded(self):
@@ -2638,8 +2649,13 @@ class NestedTextDumper:
                 content = []
                 for i, v in enumerate(obj):
                     new_keys = grow(keys, i)
-                    rendered_v = self.render_value(v, new_keys, grow(values, id(v)))
-                    item = add_prefix("-", rendered_v)
+                    new_values = grow(values, id(v))
+                    if self._comments_force_multiline(new_keys):
+                        # the comments render between the dash and the value
+                        item = "-" + self.render_block_value(v, new_keys, new_values)
+                    else:
+                        rendered_v = self.render_value(v, new_keys, new_values)
+                        item = add_prefix("-", rendered_v)
                     item = self._wrap_with_comments(item, new_keys)
                     content.append(item)
                 content = self._join_items(content, keys, "[]")

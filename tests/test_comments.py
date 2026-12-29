@@ -1695,3 +1695,28 @@ def test_comment_repr_includes_new_fields_when_set():
     assert "tab=" not in r2
     assert "before=" not in r2
     assert "after=" not in r2
+
+
+@pytest.mark.parametrize("value", ["> a", "> a\n    > b", "[]"])
+def test_comment_inside_list_item_round_trips(value):
+    """A comment between the dash and the value of a list item is kept."""
+    keymap = {}
+    data = nt.loads(f"-\n    # inside\n    {value}\n- b\n", top="any", keymap=keymap)
+    out = nt.dumps(data, keymap=keymap)
+    assert out.startswith("-\n    # inside\n")
+    keymap2 = {}
+    assert nt.loads(out, top="any", keymap=keymap2) == data
+    assert [c.text for c in keymap2[(0,)].get_value_leading_comments()] == ["inside"]
+
+
+@pytest.mark.parametrize("value", ["> a", "> a\n> b", "[]", "{}"])
+def test_comments_around_single_value_document(value):
+    """Comments next to a value that forms the whole document are kept."""
+    keymap = {}
+    data = nt.loads(f"# one\n\n# two\n{value}\n# three\n\n# four\n", top="any", keymap=keymap)
+    root = keymap[()]
+    assert [c.text for c in root.get_header_comments()] == ["one", "two"]
+    assert [c.text for c in root.get_footer_comments()] == ["three", "four"]
+    out = nt.dumps(data, keymap=keymap, width=80)
+    assert out == f"# one\n# two\n\n{value}\n\n# three\n# four"
+    assert nt.loads(out, top="any") == data
