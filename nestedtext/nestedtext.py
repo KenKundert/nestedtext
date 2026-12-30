@@ -1310,13 +1310,21 @@ class Inline:
 
         while self.text[index] != "}":
             prev_index = index
-            orig_key, value, location, index = self.parse_inline_dict_item(keys, index)
+            orig_key, key_index, index = self.parse_inline_dict_key(keys, index)
             key = self.loader.normalize_key(orig_key, keys)
             if key in values:
                 key = KeyPolicy.process_duplicate(values, key, keys, self.line, prev_index)
-            if key is not None:
+            if key is None:
+                # ignore this item, do not add its value to the keymap
+                keymap, self.loader.keymap = self.loader.keymap, None
+                _, _, index = self.parse_inline_dict_value(keys, index)
+                self.loader.keymap = keymap
+            else:
+                new_keys = keys + (key,)
+                value, location, index = self.parse_inline_dict_value(new_keys, index)
+                self.add_key_location(location, key_index)
                 values[key] = value
-                self.loader._add_keymap(keys + (key,), location)
+                self.loader._add_keymap(new_keys, location)
             need_another = False
             if self.text[index] not in ",}":
                 self.inline_error(
@@ -1333,8 +1341,8 @@ class Inline:
             self.adjust_index(index+1)
         )
 
-    # parse_inline_dict_item() {{{3
-    def parse_inline_dict_item(self, keys, index):
+    # parse_inline_dict_key() {{{3
+    def parse_inline_dict_key(self, keys, index):
         forbidden_chars = "{}[],:"
         key_index = self.adjust_index(index)
         if self.text[index] in forbidden_chars:
@@ -1345,14 +1353,13 @@ class Inline:
             self.inline_error(
                 "expected ‘:’, found ‘{}’", index, self.text[index], culprit=key
             )
-        index = self.adjust_index(index+1)
+        return key, key_index, self.adjust_index(index+1)
+
+    # parse_inline_dict_value() {{{3
+    def parse_inline_dict_value(self, keys, index):
         if self.text[index] in ",}":
-            value = ""
-            loc = self.location(index)
-        else:
-            value, loc, index = self.parse_inline_value(keys, index, forbidden_chars)
-        self.add_key_location(loc, key_index)
-        return key, value, loc, index
+            return "", self.location(index), index
+        return self.parse_inline_value(keys, index, "{}[],:")
 
     # parse_inline_list() {{{3
     def parse_inline_list(self, keys, index):
