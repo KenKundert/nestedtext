@@ -50,6 +50,8 @@ v3.9 (2026-??-??)
   a multiline value, or when an *on_dup* function ignores more than one key.
 - Fixed dumping values that are converted to a dictionary or list when their key
   must be given in multiline form.  They were output as a string.
+- Fixed the keys of the values in nested inline dictionaries in keymaps, and as
+  passed to *normalize_key* and *on_dup*.  They did not include all parents.
 
 .. warning::
 

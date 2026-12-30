@@ -1935,4 +1935,43 @@ def test_nt_data_error(tmp_path):
     """)
     assert str(e).strip() == expected.strip()
 
+
+# test_keymap_nested_inlines {{{2
+def test_keymap_nested_inlines():
+    document = dedent("""
+        a:
+            {b: {c: 1, d: [2, {e: 3}]}, f: 4}
+    """, strip_nl="b")
+
+    def locations(keymap, data, keys=()):
+        # check that every value has a location, and nothing else does
+        items = data.items() if isinstance(data, dict) else enumerate(data)
+        found = {keys}
+        for key, value in items:
+            new_keys = keys + (key,)
+            if isinstance(value, str):
+                line, col = keymap[new_keys].as_tuple()
+                assert document.splitlines()[line][col:].startswith(value)
+                found.add(new_keys)
+            else:
+                found |= locations(keymap, value, new_keys)
+        return found
+
+    keymap = {}
+    data = nt.loads(document, keymap=keymap)
+    assert set(keymap) == locations(keymap, data)
+    assert keymap["a", "b", "c"].as_tuple("key") == (1, 9)
+
+    # normalize_key gets all of the parent keys
+    parents = {}
+    nt.loads(document, normalize_key=lambda k, keys: parents.setdefault(k, keys) and k or k)
+    assert parents["c"] == ("a", "b")
+    assert parents["e"] == ("a", "b", "d", 1)
+
+    # the values of ignored items are not in the keymap
+    keymap = {}
+    data = nt.loads("{a: {b: 1}, a: {c: 2}, d: 3}", on_dup="ignore", keymap=keymap)
+    assert data == {"a": {"b": "1"}, "d": "3"}
+    assert set(keymap) == {(), ("a",), ("a", "b"), ("d",)}
+
 # vim: fdm=marker
