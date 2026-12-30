@@ -50,6 +50,8 @@ v3.9 (2026-??-??)
   a multiline value, or when an *on_dup* function ignores more than one key.
 - Fixed dumping values that are converted to a dictionary or list when their key
   must be given in multiline form.  They were output as a string.
+- Fixed loading files that are opened in binary mode and contain a byte order
+  mark or Windows line endings.
 
 .. warning::
 
