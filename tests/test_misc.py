@@ -4,7 +4,7 @@
 import pytest
 import nestedtext as nt
 import arrow
-from io import StringIO
+from io import BytesIO, StringIO
 from inform import Error, Info, join, dedent
 from quantiphy import Quantity
 import subprocess
@@ -1973,5 +1973,18 @@ def test_keymap_nested_inlines():
     data = nt.loads("{a: {b: 1}, a: {c: 2}, d: 3}", on_dup="ignore", keymap=keymap)
     assert data == {"a": {"b": "1"}, "d": "3"}
     assert set(keymap) == {(), ("a",), ("a", "b"), ("d",)}
+
+# vim: fdm=marker
+
+
+# test_load_binary_file {{{2
+@parametrize("bom", [b"", b"\xef\xbb\xbf"])
+@parametrize("eol", [b"\n", b"\r\n"])
+def test_load_binary_file(bom, eol):
+    lines = ["a: 1", "", "b:", "    > x", "    >", "    > é", "# done", "c:", "    [2, 3]"]
+    content = bom + eol.join(line.encode("utf-8") for line in lines) + eol
+    expected = {"a": "1", "b": "x\n\né", "c": ["2", "3"]}
+    assert nt.load(BytesIO(content)) == expected
+    assert nt.loads(content) == expected
 
 # vim: fdm=marker

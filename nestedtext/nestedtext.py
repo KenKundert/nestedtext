@@ -416,7 +416,9 @@ class Lines:
             value = None
             try:
                 # decode to utf8 if a byte string or binary file is given
-                line = line.decode('utf8')
+                line = line.decode('utf-8' if lineno else 'utf-8-sig')
+                if line.endswith("\r\n"):
+                    line = line[:-2]
             except AttributeError:
                 pass
             line = line.rstrip("\n")
